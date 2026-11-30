@@ -26,7 +26,7 @@ The model takes 757 features. The training matrices in `feature/` are the comple
 The files too large for GitHub are archived on Zenodo at [doi:10.5281/zenodo.24691811](https://doi.org/10.5281/zenodo.24691811):
 
 - `rf_final_model.joblib`, the trained random forest (313 MiB), with a copy of `rf_final_model_metadata.json` so that the record can be used on its own
-- the three feature tables for the 126,034-chemical market inventory (`db_market_old.csv`, `marketed_126034_rawbits_4754.csv`, `marketed_126034_brics_murcko_4754.csv`, 444 MiB together). They are provided so the market set can be predicted without regenerating its features, which needs the third-party CHECKMOL and MATCHMOL executables
+- `marketed_126034_merged.csv`, the feature table for the 126,034-chemical market inventory (276 MiB). It is provided so the market set can be predicted without regenerating its features, which needs the third-party CHECKMOL and MATCHMOL executables
 
 ## Data sources
 
@@ -83,7 +83,7 @@ cp /path/to/rf_final_model.joblib data/rf_final_model/nc_4754_old_JP_nested/
 
 ### 2. Predict the market inventory
 
-Download the three market feature tables from [Zenodo](https://doi.org/10.5281/zenodo.24691811) into `feature/`, then:
+Download `marketed_126034_merged.csv` from [Zenodo](https://doi.org/10.5281/zenodo.24691811) into `feature/`, then:
 
 ```bash
 python application/model_prediction.py --set marketed
@@ -107,7 +107,7 @@ python application/model_prediction.py --set drugbank
 
 ### Your own chemicals
 
-Generate the same three feature tables for your chemicals in the same way, starting from a CSV with a SMILES column, and add an entry for them to `SETS` at the top of `application/model_prediction.py`. The script keeps the 757 features listed in the metadata, in the order the model expects, and stops if any are missing.
+Generate the same features for your chemicals in the same way, starting from a CSV with a SMILES column, and add an entry for them to `SETS` at the top of `application/model_prediction.py`. The features may be in one table or in several, which the script merges on the key identifier columns. It keeps the 757 features listed in the metadata, in the order the model expects, and stops if any are missing.
 
 Predictions are most reliable for chemicals that resemble the training set; `dataset/EX_4754.csv` lists it.
 

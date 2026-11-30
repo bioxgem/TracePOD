@@ -39,12 +39,11 @@ MODEL_METADATA_FILE = MODEL_DIR / "rf_final_model_metadata.json"
 # it, the run stops rather than reporting on whatever happens to be present.
 #
 #   key_id_cols     the columns that identify a compound and must be filled in
-#                   on every row. The market tables also carry DrugBank_ID and
-#                   Name, but only for the chemicals that are also in DrugBank.
+#                   on every row.
 #   subset_to_list  whether the tables may cover more compounds than the list.
-#                   The market tables carry 126,096 rows against a list of
-#                   126,034; the extras are dropped so the run covers exactly
-#                   the deposited set. The DrugBank tables must match exactly.
+#                   The market table carries more rows than the 126,034 in the
+#                   list; the extras are dropped so the run covers exactly the
+#                   deposited set. The DrugBank tables must match exactly.
 SETS = {
     "drugbank": {
         "input_files": {
@@ -60,18 +59,15 @@ SETS = {
         "output_dir": Path(f"{DATA_ROOT}/validation_drugbank/4754_nested_model_validation_db_2166"),
     },
     # The 126,034 chemical market inventory in dataset/marketed_126034.csv.
-    # The three tables together carry all 757 features the model takes. They
-    # are too large for GitHub and are archived on Zenodo; see README.md.
+    # One table carrying all 757 features the model takes. It is too large for
+    # GitHub and is archived on Zenodo; see README.md.
     "marketed": {
         "input_files": {
-            "old": REPO_ROOT / "feature" / "db_market_old.csv",
-            "brics_murcko": REPO_ROOT / "feature" / "marketed_126034_brics_murcko_4754.csv",
-            "rawbits": REPO_ROOT / "feature" / "marketed_126034_rawbits_4754.csv",
+            "merged": REPO_ROOT / "feature" / "marketed_126034_merged.csv",
         },
         "compound_list_file": REPO_ROOT / "dataset" / "marketed_126034.csv",
         "compound_id_col": "casrn",
-        "id_cols": ["DrugBank_ID", "Name", "db_casrn", "db_canonical_smiles",
-                    "PREFERRED_NAME", "IUPAC_NAME", "casrn", "canonical_smiles"],
+        "id_cols": ["PREFERRED_NAME", "IUPAC_NAME", "casrn", "canonical_smiles"],
         "key_id_cols": ["casrn"],
         "subset_to_list": True,
         "output_dir": Path(f"{DATA_ROOT}/validation_marketed/4754_nested_model_validation_market_126034"),
