@@ -1,0 +1,20 @@
+# Keep data files LF in the working tree on every platform.
+#
+# Without this, core.autocrlf on Windows hands out CRLF copies, which is the
+# line-ending half of the spreadsheet signature these files were just cleaned
+# of. Identifier columns are sensitive to round-tripping, so the bytes should
+# be the same for everyone.
+*.csv text eol=lf
+*.tsv text eol=lf
+*.py  text eol=lf
+
+# Never touched by line-ending conversion.
+*.png  binary
+*.pdf  binary
+*.xlsx binary
+*.docx binary
+*.zip  binary
+*.joblib binary
+*.md  text eol=lf
+*.mol text eol=lf
+LICENSE text eol=lf
