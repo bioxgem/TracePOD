@@ -25,12 +25,10 @@ cehckmol_fgtable.pdf
 checkmol_fgtable.pdf
 
 # ---- Marketed-chemical feature tables ----
-# The three tables the market set is predicted from, 466 MB together: too
-# large for GitHub, and feature-generation output rather than source, so they
-# are archived on Zenodo. See zenodo_deposit/MANIFEST.md.
-feature/db_market_old.csv
-feature/marketed_126034_brics_murcko_4754.csv
-feature/marketed_126034_rawbits_4754.csv
+# The table the market set is predicted from, 276 MiB: too large for GitHub,
+# and feature-generation output rather than source, so it is archived on
+# Zenodo. See zenodo_deposit/MANIFEST.md.
+feature/marketed_126034_merged.csv
 
 # ---- Zenodo upload staging ----
 zenodo_deposit/
