@@ -61,7 +61,7 @@ SETS = {
     # The 126,034 chemical market inventory in dataset/marketed_126034.csv.
     # One table carrying all 757 features the model takes. At 276 MB it is too
     # large for GitHub and is not deposited: it is regenerated from the SMILES
-    # in that inventory with feature/feature_generate_code/. See README.md.
+    # in that inventory with feature/feature_generate_code/.
     "marketed": {
         "input_files": {
             "merged": REPO_ROOT / "feature" / "marketed_126034_merged.csv",

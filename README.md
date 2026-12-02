@@ -34,12 +34,6 @@ The model is trained on 4,754 chemicals with surrogate oral PODs and evaluated w
 
 `model_prediction` in the embedding table is `log10(POD)` in mg/kg-day, not the POD itself.
 
-### Two things are not deposited
-
-**The trained forest** is 313 MB, over GitHub's file limit. It is not needed to reproduce the work: `model/final_model_code/rf_final_model_metadata.json` records the parameters it was fitted with and the names and order of its 757 input features, so `10fold_rf_4754.py` refits the same model. Random seeds are fixed at every split, search and fit.
-
-**The feature tables for the market inventory** are 276 MB. They are feature-generation output rather than source data, and are regenerated from the SMILES in `dataset/marketed_126034.csv` with the code in `feature/feature_generate_code/`. The predictions made from them are deposited, as above.
-
 ## Data sources
 
 Surrogate PODs and chemical structures are curated from the following references:

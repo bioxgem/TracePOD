@@ -66,3 +66,4 @@ desktop.ini
 *.bak
 tools/repair_names.py
 tools/repair_mojibake_names.py
+application/forceplot_compound_db_2166.py
