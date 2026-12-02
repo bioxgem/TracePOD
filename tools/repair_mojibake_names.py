@@ -1,8 +1,10 @@
 #!/usr/bin/env python
 """Repair the mojibake in the market set's PREFERRED_NAME column.
 
-Two files carry it: dataset/marketed_126034.csv and the stage-1 feature
-matrix feature/db_market_old.csv, which is not tracked here. See TARGETS.
+The inventory that carries it is dataset/marketed_126034.csv. The market
+feature tables carried the same damage and were repaired alongside it when
+this was first run; they are not deposited, and a table regenerated from the
+repaired inventory does not carry the damage. See TARGETS.
 
 This is a DIFFERENT kind of damage from the one tools/repair_names.py undoes,
 which is why it needs its own tool rather than another rule in that one.
@@ -57,16 +59,19 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from repair_names import to_cas_ascii  # noqa: E402  the shared ASCII convention
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-csv.field_size_limit(1 << 24)   # the feature matrix has 554 columns a row
-# (path, name column) pairs. The second is stage-1 output: the same market
-# chemicals with their 550 feature columns, carrying the same damage in the
-# same column because it came through the same mis-decode. It is 296 MB, above
-# GitHub's file limit, so it is not tracked -- but the predictions made from it
-# are, so its names have to be repaired too. Both files are streamed a row at a
-# time rather than read into memory.
+csv.field_size_limit(1 << 24)   # a market feature row runs to 554 columns
+# (path, name column) pairs, streamed a row at a time rather than read into
+# memory.
+#
+# When this was first run it also repaired feature/db_market_old.csv, the
+# stage-1 market feature table, which carried the same damage in the same
+# column because it came through the same mis-decode. That table is not
+# deposited -- it is regenerated from the inventory below -- and it has since
+# been superseded by the merged table, so it is no longer a target here. A
+# regenerated table takes its names from the repaired inventory, so it does
+# not carry the damage in the first place.
 TARGETS = [
     ("dataset/marketed_126034.csv", "PREFERRED_NAME"),
-    ("feature/db_market_old.csv", "PREFERRED_NAME"),
 ]
 
 # U+200B ZERO WIDTH SPACE is not damage. It is a line-break hint that the
