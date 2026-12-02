@@ -59,8 +59,9 @@ SETS = {
         "output_dir": Path(f"{DATA_ROOT}/validation_drugbank/4754_nested_model_validation_db_2166"),
     },
     # The 126,034 chemical market inventory in dataset/marketed_126034.csv.
-    # One table carrying all 757 features the model takes. It is too large for
-    # GitHub and is archived on Zenodo; see README.md.
+    # One table carrying all 757 features the model takes. At 276 MB it is too
+    # large for GitHub and is not deposited: it is regenerated from the SMILES
+    # in that inventory with feature/feature_generate_code/. See README.md.
     "marketed": {
         "input_files": {
             "merged": REPO_ROOT / "feature" / "marketed_126034_merged.csv",

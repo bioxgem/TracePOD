@@ -61,9 +61,9 @@ csv.field_size_limit(1 << 24)   # the feature matrix has 554 columns a row
 # (path, name column) pairs. The second is stage-1 output: the same market
 # chemicals with their 550 feature columns, carrying the same damage in the
 # same column because it came through the same mis-decode. It is 296 MB, above
-# GitHub's file limit, so it is not tracked -- but it is the file that would be
-# archived on Zenodo, so its names have to be repaired too. Both files are
-# streamed a row at a time rather than read into memory.
+# GitHub's file limit, so it is not tracked -- but the predictions made from it
+# are, so its names have to be repaired too. Both files are streamed a row at a
+# time rather than read into memory.
 TARGETS = [
     ("dataset/marketed_126034.csv", "PREFERRED_NAME"),
     ("feature/db_market_old.csv", "PREFERRED_NAME"),
