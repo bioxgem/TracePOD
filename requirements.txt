@@ -1,17 +1,18 @@
 # TracePOD — Python dependencies
 #
-# Python 3.10 or newer.
+# Python 3.11.
 #
-# scikit-learn is pinned because a random forest serialized with joblib only loads
-# reliably under the version that wrote it. 1.7.2 is the version recorded inside
-# rf_final_model.joblib itself (the `_sklearn_version` attribute that scikit-learn
-# stores in the pickled estimator), so it is the version that produced the published
-# model, not an assumption.
+# scikit-learn is pinned because the recorded model parameters, and the
+# preprocessing they describe, were fitted under that version:
+# model/final_model_code/rf_final_model_metadata.json carries the parameters,
+# the names and order of the 757 input features, and the metrics the paper
+# reports, all produced under 1.7.2. Refitting under another version runs, but
+# is not guaranteed to reproduce those numbers.
 #
-# The rest are deliberately unpinned: nothing downstream of them is deserialized
-# across versions, so pinning would add breakage without adding reproducibility.
-# If an exact lock is wanted, run `pip freeze` in the environment used for a run
-# and commit the output alongside that run's results.
+# The rest are deliberately unpinned: nothing downstream of them is
+# deserialized across versions, so pinning would add breakage without adding
+# reproducibility. If an exact lock is wanted, run `pip freeze` in the
+# environment used for a run and commit the output alongside that run's results.
 
 numpy
 pandas
