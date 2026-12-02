@@ -7,9 +7,11 @@
 *.xml
 manuscript/
 
-# ---- Large model binaries (>100 MB GitHub limit; shared via Zenodo) ----
+# ---- Trained model binaries ----
+# The final forest is 313 MB, over GitHub's file limit. It is not deposited:
+# model/final_model_code/rf_final_model_metadata.json records the parameters
+# it was fitted with, so 10fold_rf_4754.py refits the same model.
 *.joblib
-model/final_model_code/rf_nested_summary.json
 
 # ---- Runtime working directory (scripts read/write under data/) ----
 data/
@@ -26,8 +28,8 @@ checkmol_fgtable.pdf
 
 # ---- Marketed-chemical feature tables ----
 # The table the market set is predicted from, 276 MiB: too large for GitHub,
-# and feature-generation output rather than source, so it is archived on
-# Zenodo. See zenodo_deposit/MANIFEST.md.
+# and feature-generation output rather than source. It is regenerated from
+# the SMILES in dataset/marketed_126034.csv; see README.md.
 feature/marketed_126034_merged.csv
 
 # ---- Zenodo upload staging ----
@@ -39,6 +41,10 @@ shap_table/
 feature/ex_4754_binary_feature_presence_analysis.csv
 tools/check_identifiers.py
 tools/identifier_baseline.json
+# Deposit tooling; the record it built is not part of the release.
+tools/zenodo_deposit.py
+# Working copy; the released one is under output/.
+model/final_model_code/rf_nested_summary.json
 .pre-commit-config.yaml
 .github/workflows/
 
@@ -56,21 +62,3 @@ Thumbs.db
 desktop.ini
 ~$*
 *.bak
-
-# ---- Research code and figures, kept local ----
-# The repository ships what is needed to apply the published model, not every
-# step of the study. These stay on disk but are not released.
-model/model_compare_code/
-model/model_interpretation_code/
-feature/feature_compare_code/
-model/final_model_code/10fold_rf_4754.py
-model/final_model_code/nested_cv_split.py
-model/final_model_code/nc_4754_oof_shap.py
-model/final_model_code/shap_analysis.py
-application/atc_analysis.py
-application/commercial_tsne.py
-application/forceplot_compound_db_2166.py
-feature/feature_generate_code/feature_analysis.ipynb
-tools/
-Figure1.png
-Figure2.png

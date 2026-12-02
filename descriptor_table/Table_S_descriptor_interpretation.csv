@@ -1,0 +1,19 @@
+feature_id,descriptor_name,remark,fragment_smiles,r_group_legend,smarts_used_for_verification,n_carriers,mean_abs_shap_carriers,interpretation_source
+PUBCHEM_61,ortho-Dichlorobenzene ring,benzene ring bearing two chlorine atoms on adjacent carbons,Clc1ccccc1Cl,,[#17]-c1c(-[#17])cccc1,83,0.3247,mol
+193_1688374977,Thiophosphoryl group (P=S),Morgan radius-1 environment centred on sulfur; signature of organothiophosphate insecticides,S=[P:1]([*:2])([*:3])[*:4],R = any substituent,[#16]=[#15],58,0.2023,ecfp
+RING_8,Pyrrolidine ring,saturated five-membered ring containing one nitrogen,C1CCNC1,,[#7]1-[#6]-[#6]-[#6]-[#6]-1,48,0.1819,mol
+CHECKMOL_61,Halogen derivative,"checkmol group 061, code XX000000",[*:1][*:2],"X = F, Cl, Br, I;  R = alkyl, alkenyl, aryl","[F,Cl,Br,I][#6]",985,0.1466,pdf
+PUBCHEM_40,meta-Dichlorobenzene ring,"benzene ring bearing two chlorine atoms in 1,3-relationship",Clc1cccc(Cl)c1,,[#17]-c1cccc(-[#17])c1,136,0.1386,mol
+116_1026928756,Thioether sulfur,Morgan radius-0 environment: neutral acyclic divalent sulfur carrying no hydrogen,[*:1][S:2][*:3],"R = C, S, P or N substituent",[SX2H0;!R;!a],186,0.1234,ecfp
+AC_X_total,Halogen atom count,"number of F, Cl, Br and I atoms per molecule",X,"X = F, Cl, Br, I; counted anywhere in the molecule","[F,Cl,Br,I]",1137,0.1031,code
+CHECKMOL_32,"1,2-Diol","checkmol group 032, code O1H0CO1H",OC([*:1])([*:2])C([*:3])([*:4])O,"R = H, alkyl, aryl",[OX2H][CX4][CX4][OX2H],104,0.0966,pdf
+CHECKMOL_29,Primary alcohol,"checkmol group 029, code O1H1C000",[*:1]CO,"R = alkyl, aryl",[OX2H][CX4H2][#6],397,0.0863,pdf
+AC_S_total,Sulfur atom count,number of sulfur atoms per molecule,S,any sulfur atom; counted anywhere in the molecule,[#16],901,0.079,code
+AC_P_total,Phosphorus atom count,number of phosphorus atoms per molecule,P,any phosphorus atom; counted anywhere in the molecule,[#15],208,0.0689,code
+Ro5_LogP,Calculated lipophilicity (log P),Crippen log P (RDKit Crippen.MolLogP); whole-molecule property,,,,4754,0.0474,code
+RING_13,Indole ring system,benzene ring ortho-fused to a pyrrole ring,c1ccc2[nH]ccc2c1,,c1ccc2[nH]ccc2c1,37,0.0425,mol
+PUBCHEM_49,ortho-Dioxygenated benzene ring,"two oxygen substituents on adjacent ring carbons; matches catechol, guaiacol and methylenedioxyphenyl",[*:1]Oc1ccccc1O[*:2],"R = H, alkyl, or R-R joined (methylenedioxy)",[#8]-c1c(-[#8])cccc1,94,0.0363,mol
+CHECKMOL_75,Carboxylic acid derivative,"checkmol group 075, code C3O20000",[*:1]C(=O)[*:2],"R = H, alkyl, aryl;  X = any hetero atom","[CX3](=[OX1])[O,N,S]",1834,0.0297,pdf
+CHECKMOL_27,Hydroxy compound,"checkmol group 027, code O1H00000; alcohol or phenol",[*:1]O,"R = alkyl, aryl",[OX2H][#6;!$([CX3]=[OX1])],1161,0.0265,pdf
+CHECKMOL_63,Alkyl fluoride,"checkmol group 063, code XF00C000",[*:1]F,R = alkyl,[FX1][CX4;!$(C(F)(F)F)],68,0.0263,pdf
+Ro5_MolWt,Molecular weight,average molecular weight (RDKit Descriptors.MolWt); whole-molecule property,,,,4754,0.0207,code

@@ -1,32 +1,45 @@
 # TracePOD
 
-Chronic non-cancer points of departure (PODs) exist for only a small fraction of chemicals in commerce, because the rodent bioassays behind them cannot be run at inventory scale. TracePOD is a random-forest model that predicts surrogate oral PODs from the connection table alone — functional groups, rings, BRICS fragments, Murcko scaffolds, atom counts and circular atom environments — with every descriptor kept as its own column instead of hashed into a fingerprint. Because each column names a substructure, TreeSHAP attributes every prediction back to the atoms that drive it.
+Chronic non-cancer points of departure (PODs) exist for only a small fraction of chemicals in commerce, because the rodent bioassays behind them cannot be run at inventory scale. We developed TracePOD, a random-forest framework that predicts surrogate oral PODs from the connection table alone — functional groups, rings, BRICS fragments, Murcko scaffolds, atom counts and circular atom environments — with every descriptor kept as its own column instead of hashed into a fingerprint. Because each column names a substructure, out-of-fold SHAP attributes a prediction back to the atoms that drive it. The model is applied to 2,166 marketed pharmaceuticals and to a 126,034-chemical market inventory.
 
-This repository provides what is needed to apply the published model: the prediction code, the feature-generation code, the model metadata and the datasets. For the methodology, see
+![](Figure1.png)
+**Overview of the TracePOD framework.**
 
+This repository hosts the source code used for the data processing within our study, alongside all relevant raw data/files. For comprehensive details regarding the methodology, please refer to
 > TracePOD: Interpretable AI Reveals Structural Determinants of Points of Departure across Environmental, Pharmaceutical, and Marketed Chemicals
 >
 > Yu-Tang Chang, Jung-Yu Lee, Jinn-Moon Yang
 
-## Contents
+## Description
 
-| Path | What it is |
+![](Figure2.png)
+**Dataset preparation, feature pre-processing and nested cross-validation.**
+
+The model is trained on 4,754 chemicals with surrogate oral PODs and evaluated with nested 10-fold cross-validation, so that feature selection and preprocessing are fitted inside each training fold.
+
+* **Feature generation.** `feature/feature_generate_code/` builds the CHECKMOL, PubChem, RING, ECFP, atom-count, metal, stereo and Ro5 features, the Morgan raw-bit matrix, and the BRICS and Murcko features; `feature_analysis.ipynb` then drops sparse and redundant features, taking the 4,754-chemical matrix from 1,067 features to the 757 the model is trained on. The deposited matrices are the complete ones, before that reduction: `feature/ex_4754_old.csv` (4,754 chemicals, 1,067 features) and `feature/bs_1844_old.csv` (1,844 chemicals, the baseline set supported by more than three underlying studies).
+* **Model selection and the final model.** `feature/feature_compare_code/` compares feature sets and `model/model_compare_code/` compares six model families on identical outer folds. `model/final_model_code/` fits the final random forest, computes out-of-fold SHAP values and plots them.
+* **Interpretation.** `model/model_interpretation_code/` covers structural coverage, the baseline-versus-expanded comparison and the chemical-space projections. `descriptor_table/` maps each descriptor column to the substructure it names.
+* **Application.** `application/` applies the final model to the 2,166 DrugBank pharmaceuticals listed in `dataset/drugbank_2166_info.csv`, groups the predictions by ATC class, and projects them together with the market inventory.
+
+`dataset/` holds the four sets: `EX_4754.csv`, the 4,754 chemicals the model is trained on, and `BS_1844.csv`, the baseline set, both with CASRN, DTXSID, name, study count, `log10(POD)` and SMILES; and the two application sets, `drugbank_2166_info.csv` and `marketed_126034.csv`. The surrogate POD values are Aurisano et al.'s and the market inventory is von Borries et al.'s; see Data sources for both.
+
+### Results deposited here
+
+| File | What it is |
 | --- | --- |
-| `application/model_prediction.py` | Applies the model to a feature table, writes predicted `log10(POD)` and per-chemical TreeSHAP attributions |
-| `model/final_model_code/rf_final_model_metadata.json` | Feature names and order the model expects. Required: the serialized forest does not describe its own input layout |
-| `feature/feature_generate_code/` | Feature generation: `feature_generate_nc.py` (CHECKMOL, PubChem, RING, ECFP, atom counts, metals, stereo, Ro5), `ECFP_raw_bit_generate.ipynb` (Morgan raw bits), `BRICS_Murcko_feature.ipynb` (BRICS fragments and Murcko scaffolds) |
-| `generate/` | The 168 PubChem and 147 ring-system substructure queries used by feature generation |
-| `dataset/` | `EX_4754.csv`, the 4,754 chemicals the model is trained on, and `BS_1844.csv`, the baseline set, both with CASRN, DTXSID, name, study count, `log10(POD)` and SMILES; `drugbank_2166_info.csv`, 2,166 marketed pharmaceuticals; `marketed_126034.csv`, a 126,034-chemical market inventory |
-| `feature/` | Feature matrices for the two training sets: `ex_4754_old.csv` (1,067 features) and `bs_1844_old.csv` |
+| `model/final_model_code/output/rf_nested_summary.json` | The nested 10-fold cross-validation record: the search space, the per-fold metrics and best parameters, the pooled outer-CV metrics reported in the paper, parameter stability, and the final parameters |
+| `model/final_model_code/output/oof_shap_matrix.csv` | Out-of-fold TreeSHAP values for the 4,754 training chemicals, 597 columns: 11 identifier and bookkeeping columns followed by 586 `shap__*` columns. The values are exact, so `shap_base_value + shap_sum` reconstructs each prediction |
+| `application/output/commercial_drugbank_tsne_embedding.csv` | Predicted `log10(POD)` for the marketed chemicals and the 2,166 DrugBank compounds, with ATC codes, the nutraceutical flag, and the t-SNE coordinates behind the chemical-space figures |
+| `descriptor_table/Table_S_descriptor_interpretation.csv` | What each descriptor column means chemically |
 
-The model takes 757 features. The training matrices in `feature/` are the complete ones, before sparse and redundant features were dropped; `rf_final_model_metadata.json` lists the 757 that are kept.
+`model_prediction` in the embedding table is `log10(POD)` in mg/kg-day, not the POD itself.
 
-### On Zenodo
+### Two things are not deposited
 
-The files too large for GitHub are archived on Zenodo at [doi:10.5281/zenodo.24691811](https://doi.org/10.5281/zenodo.24691811):
+**The trained forest** is 313 MB, over GitHub's file limit. It is not needed to reproduce the work: `model/final_model_code/rf_final_model_metadata.json` records the parameters it was fitted with and the names and order of its 757 input features, so `10fold_rf_4754.py` refits the same model. Random seeds are fixed at every split, search and fit.
 
-- `rf_final_model.joblib`, the trained random forest (313 MiB), with a copy of `rf_final_model_metadata.json` so that the record can be used on its own
-- `marketed_126034_merged.csv`, the feature table for the 126,034-chemical market inventory (276 MiB). It is provided so the market set can be predicted without regenerating its features, which needs the third-party CHECKMOL and MATCHMOL executables
+**The feature tables for the market inventory** are 276 MB. They are feature-generation output rather than source data, and are regenerated from the SMILES in `dataset/marketed_126034.csv` with the code in `feature/feature_generate_code/`. The predictions made from them are deposited, as above.
 
 ## Data sources
 
@@ -45,9 +58,31 @@ The application sets are curated from the following references:
 - [2,166 marketed pharmaceuticals](https://go.drugbank.com/) with dosage form and route were taken from DrugBank 6.0 by [Knox et al., _Nucleic Acids Res_, 2024](https://doi.org/10.1093/nar/gkad976) and grouped by [WHO ATC classification](https://atcddd.fhi.no/atc_ddd_index/). They are listed in `dataset/drugbank_2166_info.csv`; DrugBank requires a licence for commercial use
 - The [126,034-chemical market inventory](https://doi.org/10.1021/acs.est.3c05300) was assembled by [von Borries et al., _Environ Sci Technol_, 2023](https://doi.org/10.1021/acs.est.3c05300) from the CompTox Chemicals Dashboard v2.1. `dataset/marketed_126034.csv` lists those chemicals with the standardized structures used here
 
-## Installation
+## Installation and setup
 
-Python 3.11.
+### Project dependencies
+
+This project uses `Python` version 3.11.
+
+The following `Python` packages are used in this repository:
+- `scikit-learn` (v1.7.2)
+- `numpy`
+- `pandas`
+- `scipy`
+- `scikit-optimize`
+- `rdkit`
+- `shap`
+- `xgboost`
+- `torch`
+- `joblib`
+- `matplotlib`
+- `seaborn`
+- `tqdm`
+- `openpyxl`
+
+`scikit-learn` is pinned because the recorded model parameters, and the preprocessing they describe, were fitted under that version.
+
+### Project initialization
 
 ```bash
 git clone https://github.com/bioxgem/TracePOD.git
@@ -63,61 +98,73 @@ conda activate tracepod
 pip install -r requirements.txt
 ```
 
-`scikit-learn` is pinned to 1.7.2 because a random forest serialized with `joblib` only loads reliably under the version that wrote it, and 1.7.2 is the version recorded inside the trained model.
+## Usage instructions
 
-## Usage
+Every script resolves its paths relative to the repository root and reads and writes under `data/`, which is not tracked. Each one names its inputs in a `User config` block at the top and takes no arguments, except where shown below.
 
-Scripts resolve their paths relative to the repository root and read and write under `data/`, which is not tracked.
+### Feature pre-processing
 
-### 1. Put the model in place
+The matrices in `feature/` are the complete ones, before reduction: `ex_4754_old.csv` carries all 1,067 generated features. The model stages read the reduced matrix that `feature/feature_generate_code/feature_analysis.ipynb` produces from it, 757 features for the 4,754 set, which is the number recorded in `rf_final_model_metadata.json`. Run that notebook first and write its output to both paths below, because the model stages read it from two places:
 
-Download `rf_final_model.joblib` from [Zenodo](https://doi.org/10.5281/zenodo.24691811) and place it beside its metadata, where `application/` looks for it:
-
-```bash
-mkdir -p data/rf_final_model/nc_4754_old_JP_nested
-
-cp model/final_model_code/rf_final_model_metadata.json data/rf_final_model/nc_4754_old_JP_nested/
-
-cp /path/to/rf_final_model.joblib data/rf_final_model/nc_4754_old_JP_nested/
+```
+data/feature_generate/nc_4754_old_JP.csv
+data/train_set_feature_selection/nc_4754_old_JP.csv
 ```
 
-### 2. Predict the market inventory
+The `_JP` suffix marks the reduced matrix throughout; a file named `_old` is the complete one. Feeding a complete matrix to a model stage runs, but it is not the published model: the feature pool and everything selected from it differ.
 
-Download `marketed_126034_merged.csv` from [Zenodo](https://doi.org/10.5281/zenodo.24691811) into `feature/`, then:
+### The final model
+
+In order. `nested_cv_split.py` writes the fold indices that the two stages after it read, so it runs first:
 
 ```bash
-python application/model_prediction.py --set marketed
+python model/final_model_code/nested_cv_split.py
+
+python model/final_model_code/10fold_rf_4754.py
+
+python model/final_model_code/nc_4754_oof_shap.py
+
+python model/final_model_code/shap_analysis.py
 ```
 
-### 3. Predict the DrugBank pharmaceuticals
+`10fold_rf_4754.py` runs the nested cross-validation and then refits the final forest on all 4,754 chemicals, writing `rf_final_model.joblib` and `rf_nested_summary.json` under `data/`. The nested search is the slow step; the deposited `rf_nested_summary.json` records its measured runtime.
 
-Their features are generated from `dataset/drugbank_2166_info.csv`. Feature generation needs `checkmol` and `matchmol` in `generate/`; see [generate/README.md](generate/README.md) for where to get them.
+### Benchmarks
+
+Both benchmarks in the paper run on the baseline set. `model/model_compare_code/` compares the six model families on `feature/bs_1844_old.csv`, which is deposited here, so it runs once that table and a matching fold split are in place. `feature/feature_compare_code/` compares the structural descriptors against RDKit physicochemical descriptors and the two combined; only the structural table is deposited, so the other two have to be regenerated from the SMILES in `dataset/BS_1844.csv` with RDKit. Both take `--input-file` and `--outer-cv-file`.
+
+### Feature generation for an application set
+
+Feature generation takes arguments, and needs `checkmol` and `matchmol` in `generate/`; see [generate/README.md](generate/README.md) for where to get them. It produces the CHECKMOL, PubChem, RING and related features; the notebooks in `feature/feature_generate_code/` then add the raw-bit, BRICS and Murcko features:
 
 ```bash
 cd feature/feature_generate_code
 
-python feature_generate_nc.py     -p ../../dataset/drugbank_2166_info.csv     -o ../../data/validation_drugbank/db_feature_generate/db_2166_old.csv     --base-generate-path ../../generate
+python feature_generate_nc.py \
+    -p ../../dataset/drugbank_2166_info.csv \
+    -o ../../data/validation_drugbank/db_feature_generate/db_2166_old.csv \
+    --base-generate-path ../../generate
 ```
 
-Then add the raw-bit and BRICS/Murcko features with the two notebooks in `feature/feature_generate_code/`, and run:
+The same command generates the market tables from `dataset/marketed_126034.csv`.
+
+### Applying the model
+
+With those tables in place, the model is applied to either set:
 
 ```bash
 python application/model_prediction.py --set drugbank
+
+python application/model_prediction.py --set marketed
 ```
+
+For each set the script writes the predicted `log10(POD)` for every chemical, the TreeSHAP attribution matrix, and summaries and plots of the features that drive the predictions. `atc_analysis.py` then groups the DrugBank predictions by ATC class, and `commercial_tsne.py` projects both sets into the shared chemical space.
 
 ### Your own chemicals
 
-Generate the same features for your chemicals in the same way, starting from a CSV with a SMILES column, and add an entry for them to `SETS` at the top of `application/model_prediction.py`. The features may be in one table or in several, which the script merges on the key identifier columns. It keeps the 757 features listed in the metadata, in the order the model expects, and stops if any are missing.
+Generate the same features for your chemicals, starting from a CSV with a SMILES column, and add an entry for them to `SETS` at the top of `application/model_prediction.py`. The features may be in one table or in several, which the script merges on the key identifier columns. It keeps the 757 features listed in the metadata, in the order the model expects, and stops if any are missing.
 
 Predictions are most reliable for chemicals that resemble the training set; `dataset/EX_4754.csv` lists it.
-
-### Output
-
-For each set, `model_prediction.py` writes to the set's output directory under `data/`:
-
-- `shap_matrix.csv`: one row per chemical, with the predicted `log10(POD)` in `model_prediction` followed by the TreeSHAP value of every feature
-- `selected_feature_matrix.csv`: the 757 feature values the model was given
-- `shap_feature_summary_full.csv`, `feature_mean_shap_list.csv` and the beeswarm and box plots: which features drive the predictions across the set
 
 ## Contact Information
 

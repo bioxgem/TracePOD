@@ -15,11 +15,16 @@
 
 numpy
 pandas
+scipy
 scikit-learn==1.7.2
+scikit-optimize
 rdkit
 shap
+xgboost
+torch
 joblib
 matplotlib
+seaborn
 tqdm
 openpyxl
 
