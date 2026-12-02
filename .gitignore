@@ -64,3 +64,5 @@ Thumbs.db
 desktop.ini
 ~$*
 *.bak
+tools/repair_names.py
+tools/repair_mojibake_names.py
