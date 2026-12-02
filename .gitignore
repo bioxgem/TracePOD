@@ -38,6 +38,8 @@ zenodo_deposit/
 
 # ---- Local-only tooling, kept out of the release ----
 shap_table/
+# The descriptor interpretation table is the paper's supplementary table.
+descriptor_table/
 feature/ex_4754_binary_feature_presence_analysis.csv
 tools/check_identifiers.py
 tools/identifier_baseline.json
